@@ -1,11 +1,14 @@
 ## Introduction
 
-Inter node communication between pods on Kubernetes is enabled by networking infrastructure set up by CNI plugins. On this page is described the architecture and setup of EVIO CNI plugin enabling integration of EVIO features with Kubernetes, where inter node pod traffic is carried on encrypted p2p tincan tunnels between nodes part of the Kubernetes cluster. 
+Inter node communication between pods on Kubernetes is enabled by networking infrastructure set up by CNI plugins. On this page is described the architecture and setup of EVIO CNI plugin enabling integration of EVIO features with Kubernetes, where inter node pod traffic is carried on encrypted p2p tincan tunnels between nodes part of the Kubernetes cluster. The plugin grafts the inter-node pod network on existing EVIO P2P overlay network connecting the nodes. 
 ## Architecture
 
-The setup to run an emulated network requires the following steps.
+Functionality is split in two executables.  
+1. CNI config gen  
+2. EVIO CNI plugin  
+Both of these executables are deployed as a daemon set on the Kubernetes cluster, where they will be run on every participating node in the cluster. CNI config gen runs as an Init Container and generates a configuration file which specifies the CNI plugin to be picked up by Kubelet. EVIO CNI plugin carries out the actual task of setting up the network.
 
-**Note:** these steps have been tested on an Ubuntu 18.04 LTS platform:
+**Note:** Setup assumes that nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform:
 
 * Install Docker and mininet/containernet on your host
 * Deploy an Openfire container to serve as a local XMPP server
