@@ -6,7 +6,10 @@ Inter node communication between pods on Kubernetes is enabled by networking inf
 Functionality is split in two executables.  
 *  CNI config gen  
 *  EVIO CNI plugin  
-Both of these executables are deployed as a daemon set on the Kubernetes cluster, where they will be run on every participating node in the cluster. CNI config gen runs as an Init Container and generates a configuration file which specifies the CNI plugin to be picked up by Kubelet. EVIO CNI plugin carries out the actual task of setting up the network.
+Both of these executables are deployed as a daemon set on the Kubernetes cluster, where they will be run on every participating node. CNI config gen runs as an Init Container and generates a configuration file which specifies the CNI plugin to be picked up by Kubelet. EVIO CNI plugin carries out the actual task of setting up the network.  
+Two key aspects will of networking will have to be decided by the user  
+* PodCIDR - Subnet for the pod network e.g. 10.144.*.*/16  
+* NodeBits - Number of bits to identify the max number of allowed nodes in the cluster. e.g. if NodeBits is 8, 8 bits will be reserved for node identification and the cluster can have 2^8 = 256 nodes. Assuming 16 bits for podCIDR this leaves us with 32 - 16 -8 = 8 bits for allocating addresses for pods on a given node. CNI config gen will use this information to generate address range for all pods instantiated on a given node, with 8 bits we can have 2^8 pod addresses on a given node. 
 
 **Note:** Setup assumes that nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform:
 
