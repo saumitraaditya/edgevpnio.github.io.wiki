@@ -20,17 +20,111 @@ Architecture of EVIO CNI plugin is based on the Bridge CNI plugin which is exten
 1. Check if EVIO bridge is up, if not set up the bridge.
 2. Configure the bridge with the gateway address and bring it up.
 3. Set up a Veth interface pair for every pod, with the host end attached to the EVIO bridge.  
-4. Configure the pod Network Namespace with an IP address and set up routes and IP Masq, this functionality is delegated to IPAM host-local plugin.  
+4. Configure the pod Network Namespace with an IP address and set up routes and IP Masq, this functionality is delegated to IPAM host-local plugin.    
+![](https://github.com/saumitraaditya/edgevpnio.github.io/blob/master/assets/images/evio-cni.jpg) 
+ 
+## Install the plugin on the Kubernetes cluster
+**Note:** Setup assumes that Kubernetes cluster has been setup and nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform, with Kubernetes cluster setup using kubeadm v1.18.3:
 
+* Install Kubernetes using kubeadm, make note of podCIDR should be same as you will use for evio template.
+```
+sudo swapoff -a
+sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+```  
+* If want to deploy pods on master for testing, execute the below command.  
+```
+kubectl taint nodes --all node-role.kubernetes.io/master-
+```   
+* You should be able to see something like below on you host.
+```
+osboxes@osboxes:~$ kubectl get pods --all-namespaces -o wide
+NAMESPACE     NAME                              READY   STATUS    RESTARTS   AGE   IP               NODE      NOMINATED NODE   READINESS GATES
+kube-system   coredns-66bff467f8-db5ms          0/1     Pending   0          54s   <none>           <none>    <none>           <none>
+kube-system   coredns-66bff467f8-wj6mv          0/1     Pending   0          54s   <none>           <none>    <none>           <none>
+kube-system   etcd-osboxes                      1/1     Running   0          64s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-apiserver-osboxes            1/1     Running   0          64s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-controller-manager-osboxes   1/1     Running   0          63s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-proxy-9rnck                  1/1     Running   0          54s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-scheduler-osboxes            1/1     Running   0          64s   192.168.81.134   osboxes   <none>           <none>
+osboxes@osboxes:~$ 
 
-**Note:** Setup assumes that nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform:
+```  
+* Modify the evioCNI.yml file - key configuration is in the definition of configmap.
+```
+  net-conf.json: |
+    {
+     "cniVersion": "0.3.1",
+     "name": "k8s-pod-network",
+     "type": "evioCNI",
+     "bridge": "eviobr0",
+     "bridgeType": "OVS",
+     "isGateway": true,
+     "isDefaultGateway": true,
+     "isIPMasq": true,
+     "podCIDR": "10.244.1.0/16",
+     "nodeBits": "8"
+    }
+```    
+Here bridgeName is the evioBridge for your respective overlay, podCIDR should match with the one in kubeadm init command and nodeBits are as described earlier.
+  
+* Now deploy the plugin daemonset using  the definition file.  
+```
+osboxes@osboxes:~/evioCNI$ kubectl apply -f evioCNI.yml 
+podsecuritypolicy.policy/psp.evio.unprivileged created
+clusterrole.rbac.authorization.k8s.io/evio created
+clusterrolebinding.rbac.authorization.k8s.io/evio created
+serviceaccount/evio created
+configmap/kube-evio-cfg created
+daemonset.apps/kube-evio-ds-amd64 created
+osboxes@osboxes:~/evioCNI$ 
+```    
+* Check again if pods have connected to the network, coreDNS pods should have an IP address in the range, also there should be a populated config file as well as switch setup with veth interfaces connected.
+```
+osboxes@osboxes:~$ kubectl get pods --all-namespaces -o wide
+NAMESPACE     NAME                              READY   STATUS    RESTARTS   AGE     IP               NODE      NOMINATED NODE   READINESS GATES
+kube-system   coredns-66bff467f8-db5ms          1/1     Running   0          5m59s   10.244.5.1       osboxes   <none>           <none>
+kube-system   coredns-66bff467f8-wj6mv          1/1     Running   0          5m59s   10.244.5.2       osboxes   <none>           <none>
+kube-system   etcd-osboxes                      1/1     Running   0          6m9s    192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-apiserver-osboxes            1/1     Running   0          6m9s    192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-controller-manager-osboxes   1/1     Running   0          6m8s    192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-evio-ds-amd64-8mdsh          1/1     Running   0          3m1s    192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-proxy-9rnck                  1/1     Running   0          5m59s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-scheduler-osboxes            1/1     Running   0          6m9s    192.168.81.134   osboxes   <none>           <none>
+osboxes@osboxes:~$ sudo ovs-vsctl show
+f269da11-336f-43cc-ae9d-692fb4098c0f
+    Bridge "eviobr0"
+        Port "vethdd036930"
+            Interface "vethdd036930"
+        Port "eviobr0"
+            Interface "eviobr0"
+                type: internal
+        Port "veth0fef7d8f"
+            Interface "veth0fef7d8f"
+    ovs_version: "2.9.2"
+osboxes@osboxes:~$ cat /etc/cni/net.d/10-evio.conf 
+{
+ "cniVersion": "0.3.1",
+ "name": "k8s-pod-network",
+ "type": "evioCNI",
+ "bridge": "eviobr0",
+ "bridgeType": "OVS",
+ "bridgeIPv4": "10.244.5.0/16",
+ "isGateway": true,
+ "isDefaultGateway": true,
+ "isIPMasq": true,
+ "ipam": {
+  "type": "host-local",
+  "subnet": "10.244.1.0/16",
+  "rangeStart": "10.244.5.1",
+  "rangeEnd": "10.244.5.254"
+ },
+ "nodePrefix": "24"
+}osboxes@osboxes:~$ 
 
-* Install Docker and mininet/containernet on your host
-* Deploy an Openfire container to serve as a local XMPP server
+```
 * Configure and deploy a Mininet topology (using Python APIs) with two or more Docker evio-node-mininet containers
 * Configure and deploy EdgeVPN.io in the above containers
 
-## Install Docker and mininet/containernet on your host
 
 Run the following commands to configure Docker and Open vSwitch for your host:
 
@@ -265,6 +359,10 @@ For this demo, you need to create two Evio configuration files, config-001.json 
     }
   }
 } 
+```  
+* Logs for debugging problems with kubelet or plugin can be observed by invoking the below command.  
+```
+sudo journalctl -u kubelet -f
 ```
 
 To copy these configuration files into the mn.d1 and mn.d2 and run EdgeVPN.io, copy and run the following Bash script on your host; save this as run-evio.sh, chmod it to 755 and run:
