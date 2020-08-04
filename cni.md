@@ -6,10 +6,22 @@ Inter node communication between pods on Kubernetes is enabled by networking inf
 Functionality is split in two executables.  
 *  CNI config gen  
 *  EVIO CNI plugin  
+  
 Both of these executables are deployed as a daemon set on the Kubernetes cluster, where they will be run on every participating node. CNI config gen runs as an Init Container and generates a configuration file which specifies the CNI plugin to be picked up by Kubelet. EVIO CNI plugin carries out the actual task of setting up the network.  
 Two key aspects will of networking will have to be decided by the user  
-* PodCIDR - Subnet for the pod network e.g. 10.144.*.*/16  
-* NodeBits - Number of bits to identify the max number of allowed nodes in the cluster. e.g. if NodeBits is 8, 8 bits will be reserved for node identification and the cluster can have 2^8 = 256 nodes. Assuming 16 bits for podCIDR this leaves us with 32 - 16 -8 = 8 bits for allocating addresses for pods on a given node. CNI config gen will use this information to generate address range for all pods instantiated on a given node, with 8 bits we can have 2^8 pod addresses on a given node. 
+* PodCIDR - Subnet for the pod network e.g. 10.144.0.0/16  
+* NodeBits - Number of bits to identify the max number of allowed nodes in the cluster. e.g. 8  
+  
+To illustrate, if NodeBits is 8, 8 bits will be reserved for node identification and the cluster can have 2^8 = 256 nodes. Assuming 16 bits for podCIDR this leaves us with 32 - 16 -8 = 8 bits for allocating addresses for pods on a given node. CNI config gen will use this information to generate address range for all pods instantiated on a given node, with 8 bits we can have 2^8 = 256 pod addresses on a given node.  
+  
+CNI config gen keeps track of the address range of pods allocated to each node in a Etcd database. When a new node joins the cluster, it generates a configuration file with a non-conflicting address range for pods on this node and saves it in the default "/etc/cni/net.d" directory.   
+
+Architecture of EVIO CNI plugin is based on the Bridge CNI plugin which is extended by incorporating support for OVS bridges. Key actions taken by EVIO plugin are as follows.  
+1. Check if EVIO bridge is up, if not set up the bridge.
+2. Configure the bridge with the gateway address and bring it up.
+3. Set up a Veth interface pair for every pod, with the host end attached to the EVIO bridge.  
+4. Configure the pod Network Namespace with an IP address and set up routes and IP Masq, this functionality is delegated to IPAM host-local plugin.  
+
 
 **Note:** Setup assumes that nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform:
 
