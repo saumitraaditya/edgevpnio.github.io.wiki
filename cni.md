@@ -1,9 +1,6 @@
 ## Introduction
 
-This document describes how to run EdgeVPN.io nodes as endpoints in a simulated Mininet network. 
-
-[Mininet](http://mininet.org/) allows you to create virtual networks with emulated links, where you can control link topology, latency and bandwidth. This allows great flexibility in running test environments and performance evaluations with large numbers of EdgeVPN.io nodes in a single server. This tutorial uses the [Containernet](https://containernet.github.io/) extensions to Mininet, where it is possible to run Docker containers as host endpoints.
-
+Inter node communication between pods on Kubernetes is enabled by networking infrastructure set up by CNI plugins. On this page is described the architecture and setup of EVIO CNI plugin enabling integration of EVIO features with Kubernetes, where inter node pod traffic is carried on encrypted p2p tincan tunnels between nodes part of the Kubernetes cluster. 
 ## Roadmap
 
 The setup to run an emulated network requires the following steps.
