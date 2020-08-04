@@ -4,8 +4,8 @@ Inter node communication between pods on Kubernetes is enabled by networking inf
 ## Architecture
 
 Functionality is split in two executables.  
-1. CNI config gen  
-2. EVIO CNI plugin  
+*  CNI config gen  
+*  EVIO CNI plugin  
 Both of these executables are deployed as a daemon set on the Kubernetes cluster, where they will be run on every participating node in the cluster. CNI config gen runs as an Init Container and generates a configuration file which specifies the CNI plugin to be picked up by Kubelet. EVIO CNI plugin carries out the actual task of setting up the network.
 
 **Note:** Setup assumes that nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform:
