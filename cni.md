@@ -1,7 +1,7 @@
 ## Introduction
 
 Inter node communication between pods on Kubernetes is enabled by networking infrastructure set up by CNI plugins. On this page is described the architecture and setup of EVIO CNI plugin enabling integration of EVIO features with Kubernetes, where inter node pod traffic is carried on encrypted p2p tincan tunnels between nodes part of the Kubernetes cluster. 
-## Roadmap
+## Architecture
 
 The setup to run an emulated network requires the following steps.
 
