@@ -78,7 +78,7 @@ configmap/kube-evio-cfg created
 daemonset.apps/kube-evio-ds-amd64 created
 osboxes@osboxes:~/evioCNI$ 
 ```    
-* Check again if pods have connected to the network, coreDNS pods should have an IP address in the range, also there should be a populated config file as well as switch setup with veth interfaces connected.
+* Check again if pods have connected to the network, coreDNS pods should have an IP address in the range, also there should be a populated config file as well with address range for pods on this node and a switch setup with host veth interface endpoints from pods connected.
 ```
 osboxes@osboxes:~$ kubectl get pods --all-namespaces -o wide
 NAMESPACE     NAME                              READY   STATUS    RESTARTS   AGE     IP               NODE      NOMINATED NODE   READINESS GATES
