@@ -22,6 +22,11 @@ Architecture of EVIO CNI plugin is based on the Bridge CNI plugin which is exten
 3. Set up a Veth interface pair for every pod, with the host end attached to the EVIO bridge.  
 4. Configure the pod Network Namespace with an IP address and set up routes and IP Masq, this functionality is delegated to IPAM host-local plugin.    
 ![](https://github.com/saumitraaditya/edgevpnio.github.io/blob/master/assets/images/evio-cni.jpg) 
+## Prerequisites  
+Install etcd data-store, make sure it is reachable by all nodes part of the Kubernetes cluster.  
+```
+docker run -d -p 42000:42000 --env ALLOW_NONE_AUTHENTICATION=yes --env ETCD_ADVERTISE_CLIENT_URLS=http://0.0.0.0:42000 --env ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:42000 --name etcd bitnami/etcd
+```
  
 ## Install the plugin on the Kubernetes cluster
 **Note:** Setup assumes that Kubernetes cluster has been setup and nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform, with Kubernetes cluster setup using kubeadm v1.18.3:
