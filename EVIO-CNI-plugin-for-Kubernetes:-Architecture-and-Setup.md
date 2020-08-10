@@ -119,7 +119,7 @@ osboxes@osboxes:~$
      "dataStore": "10.10.100.1:42000"
     }
 ```    
-Here bridgeName is the evioBridge for your respective overlay, podCIDR should match with the one in kubeadm init command and nodeBits are as described earlier.
+Here bridge is the evioBridge for your respective podNetwork EdgeVPN overlay, podCIDR should match with the one in kubeadm init command and nodeBits are as described earlier. dataStore is the end point address of the etcd store on the EdgeVPN node overlay.
   
 * Now deploy the plugin daemonset using  the definition file.  
 ```
