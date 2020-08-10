@@ -23,10 +23,11 @@ Architecture of EVIO CNI plugin is based on the Bridge CNI plugin which is exten
 4. Configure the pod Network Namespace with an IP address and set up routes and IP Masq, this functionality is delegated to IPAM host-local plugin.    
 ![](https://github.com/saumitraaditya/edgevpnio.github.io/blob/master/assets/images/evio-cni.jpg) 
 ## Prerequisites  
-1. Instantiate a two-overlay EdgeVPN network connecting all the nodes that you intend to have in your kubernetes cluster. First overlay is used for connectivity between the host nodes and the second overlay will be used for inter node pod communication. Follow the instructions in the linked page to set up the EdgeVPN network.  
+* Instantiate a two-overlay EdgeVPN network connecting all the nodes that you intend to have in your kubernetes cluster. First overlay is used for connectivity between the host nodes and the second overlay will be used for inter node pod communication. Follow the instructions in the linked page to set up the EdgeVPN network.  
 [Setting up two-overlay EdgeVPN network](https://github.com/EdgeVPNio/edgevpnio.github.io/wiki/Running-multi-overlay-EdgeVPN-instance-manually-on-Ubuntu-18.04)   
 Verify the connectivity between the nodes on the overlay before proceeding.  
-2. Install kubeadm and associated components and container runtime before proceeding. Our setup has been tested with docker as container runtime. The versions are as shown below.  
+  
+* Install kubeadm and associated components and container runtime before proceeding. Our setup has been tested with docker as container runtime. The versions are as shown below.  
 ```
 osboxes@godev:~/Downloads/EVPN/controller$ kubeadm version
 kubeadm version: &version.Info{Major:"1", Minor:"18", GitVersion:"v1.18.3", GitCommit:"2e7996e3e2712684bc73f0dec0200d64eec7fe40", GitTreeState:"clean", BuildDate:"2020-05-20T12:49:29Z", GoVersion:"go1.13.9", Compiler:"gc", Platform:"linux/amd64"}
@@ -55,8 +56,8 @@ osboxes@godev:~/Downloads/EVPN/controller$
 Instruction on installing kubeadm and associated tools can be found in the linked page.  
 [Install kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/)  
 Verify kubeadm has been successfully setup.  
-
-3. Install etcd data-store, There might be conflicts instantiating etcd on the Kubernetes master node, if possible chose a different node or resolve conflicts in listening ports. Make note that the IP's used in the commands are EdgeVPN overlay IP addresses. Make sure that the datastrore is reachable by all nodes part of the Kubernetes cluster.  
+  
+* Install etcd data-store, There might be conflicts instantiating etcd on the Kubernetes master node, if possible chose a different node or resolve conflicts in listening ports. Make note that the IP's used in the commands are EdgeVPN overlay IP addresses. Make sure that the datastrore is reachable by all nodes part of the Kubernetes cluster.  
 ```
 docker run -d -p 42000:42000 --env ALLOW_NONE_AUTHENTICATION=yes --env ETCD_ADVERTISE_CLIENT_URLS=http://10.10.100.1:42000 --env ETCD_LISTEN_CLIENT_URLS=http://10.10.100.1:42000 --name etcd bitnami/etcd
 ```
