@@ -102,7 +102,10 @@ kube-system   kube-scheduler-osboxes            1/1     Running   0          64s
 osboxes@osboxes:~$ 
 
 ```  
-* Modify the evioCNI.yml file - key configuration is in the definition of configmap.
+* Get evioCNI.yml and modify it as per you needs - key configuration is in the definition of configmap.  
+```
+wget https://github.com/saumitraaditya/evioCNI/raw/master/evioDeployment/evioCNI.yml
+```
 ```
   net-conf.json: |
     {
