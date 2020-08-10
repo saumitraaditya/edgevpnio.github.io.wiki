@@ -21,7 +21,7 @@ Architecture of EVIO CNI plugin is based on the Bridge CNI plugin which is exten
 2. Configure the bridge with the gateway address and bring it up.
 3. Set up a Veth interface pair for every pod, with the host end attached to the EVIO bridge.  
 4. Configure the pod Network Namespace with an IP address and set up routes and IP Masq, this functionality is delegated to IPAM host-local plugin.    
-<a href="url"><img src="https://github.com/saumitraaditya/edgevpnio.github.io/blob/master/assets/images/evio-cni%20(1).jpg" align="center" height="1000" width="1800" ></a>
+<a href="url"><img src="https://github.com/saumitraaditya/edgevpnio.github.io/blob/master/assets/images/evio-cni%20(1).jpg" align="center" height="1200" width="1800" ></a>
 ## Prerequisites  
 * Instantiate a two-overlay EdgeVPN network connecting all the nodes that you intend to have in your kubernetes cluster. First overlay is used for connectivity between the host nodes and the second overlay will be used for inter node pod communication. Follow the instructions in the linked page to set up the EdgeVPN network.  
 [Setting up two-overlay EdgeVPN network](https://github.com/EdgeVPNio/edgevpnio.github.io/wiki/Running-multi-overlay-EdgeVPN-instance-manually-on-Ubuntu-18.04)   
