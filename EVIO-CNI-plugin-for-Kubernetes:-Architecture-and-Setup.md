@@ -108,14 +108,15 @@ osboxes@osboxes:~$
     {
      "cniVersion": "0.3.1",
      "name": "k8s-pod-network",
-     "type": "evioCNI",
-     "bridge": "eviobr0",
+     "type": "evioPlugin",
+     "bridge": "evioB1B111B",
      "bridgeType": "OVS",
      "isGateway": true,
      "isDefaultGateway": true,
      "isIPMasq": true,
      "podCIDR": "10.244.1.0/16",
-     "nodeBits": "8"
+     "nodeBits": "8",
+     "dataStore": "10.10.100.1:42000"
     }
 ```    
 Here bridgeName is the evioBridge for your respective overlay, podCIDR should match with the one in kubeadm init command and nodeBits are as described earlier.
@@ -124,8 +125,6 @@ Here bridgeName is the evioBridge for your respective overlay, podCIDR should ma
 ```
 osboxes@osboxes:~/evioCNI$ kubectl apply -f evioCNI.yml 
 podsecuritypolicy.policy/psp.evio.unprivileged created
-clusterrole.rbac.authorization.k8s.io/evio created
-clusterrolebinding.rbac.authorization.k8s.io/evio created
 serviceaccount/evio created
 configmap/kube-evio-cfg created
 daemonset.apps/kube-evio-ds-amd64 created
@@ -135,47 +134,77 @@ osboxes@osboxes:~/evioCNI$
 ```
 osboxes@osboxes:~$ kubectl get pods --all-namespaces -o wide
 NAMESPACE     NAME                              READY   STATUS    RESTARTS   AGE     IP               NODE      NOMINATED NODE   READINESS GATES
-kube-system   coredns-66bff467f8-db5ms          1/1     Running   0          5m59s   10.244.5.1       osboxes   <none>           <none>
-kube-system   coredns-66bff467f8-wj6mv          1/1     Running   0          5m59s   10.244.5.2       osboxes   <none>           <none>
-kube-system   etcd-osboxes                      1/1     Running   0          6m9s    192.168.81.134   osboxes   <none>           <none>
-kube-system   kube-apiserver-osboxes            1/1     Running   0          6m9s    192.168.81.134   osboxes   <none>           <none>
-kube-system   kube-controller-manager-osboxes   1/1     Running   0          6m8s    192.168.81.134   osboxes   <none>           <none>
-kube-system   kube-evio-ds-amd64-8mdsh          1/1     Running   0          3m1s    192.168.81.134   osboxes   <none>           <none>
-kube-system   kube-proxy-9rnck                  1/1     Running   0          5m59s   192.168.81.134   osboxes   <none>           <none>
-kube-system   kube-scheduler-osboxes            1/1     Running   0          6m9s    192.168.81.134   osboxes   <none>           <none>
+kube-system   coredns-66bff467f8-pbjlm          1/1     Running   0          2m34s   10.244.0.3       osboxes   <none>           <none>
+kube-system   coredns-66bff467f8-rk2r6          1/1     Running   0          2m34s   10.244.0.2       osboxes   <none>           <none>
+kube-system   etcd-osboxes                      1/1     Running   0          2m43s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-apiserver-osboxes            1/1     Running   0          2m43s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-controller-manager-osboxes   1/1     Running   0          2m43s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-evio-ds-amd64-v7wmc          1/1     Running   0          71s     192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-proxy-9klts                  1/1     Running   0          2m34s   192.168.81.134   osboxes   <none>           <none>
+kube-system   kube-scheduler-osboxes            1/1     Running   0          2m43s   192.168.81.134   osboxes   <none>           <none>
+
 osboxes@osboxes:~$ sudo ovs-vsctl show
 f269da11-336f-43cc-ae9d-692fb4098c0f
-    Bridge "eviobr0"
-        Port "vethdd036930"
-            Interface "vethdd036930"
-        Port "eviobr0"
-            Interface "eviobr0"
+    Bridge "evioB1B111B"
+        Port "chnl-a100001"
+            Interface "chnl-a100001"
+        Port "vethcd0b0f57"
+            Interface "vethcd0b0f57"
+        Port "vethedc3a33b"
+            Interface "vethedc3a33b"
+        Port "evioB1B111B"
+            Interface "evioB1B111B"
                 type: internal
-        Port "veth0fef7d8f"
-            Interface "veth0fef7d8f"
+    Bridge "brlA1A111A"
+        Port "brl-pp0"
+            Interface "brl-pp0"
+                type: patch
+                options: {peer="evi-pp0"}
+        Port "brlA1A111A"
+            Interface "brlA1A111A"
+                type: internal
+    Bridge "evioA1A111A"
+        Controller "tcp:127.0.0.1:6633"
+            is_connected: true
+        Port "tnl-a100001"
+            Interface "tnl-a100001"
+        Port "evi-pp0"
+            Interface "evi-pp0"
+                type: patch
+                options: {peer="brl-pp0"}
+        Port "evioA1A111A"
+            Interface "evioA1A111A"
+                type: internal
     ovs_version: "2.9.2"
+
+
 osboxes@osboxes:~$ cat /etc/cni/net.d/10-evio.conf 
 {
  "cniVersion": "0.3.1",
  "name": "k8s-pod-network",
- "type": "evioCNI",
- "bridge": "eviobr0",
+ "type": "evioPlugin",
+ "bridge": "evioB1B111B",
  "bridgeType": "OVS",
- "bridgeIPv4": "10.244.5.0/16",
+ "bridgeIPv4": "10.244.0.1/16",
  "isGateway": true,
  "isDefaultGateway": true,
  "isIPMasq": true,
  "ipam": {
   "type": "host-local",
   "subnet": "10.244.1.0/16",
-  "rangeStart": "10.244.5.1",
-  "rangeEnd": "10.244.5.254"
+  "rangeStart": "10.244.0.2",
+  "rangeEnd": "10.244.0.254"
  },
- "nodePrefix": "24"
-}osboxes@osboxes:~$ 
+ "nodeBits": "8",
+ "dataStore": "10.10.100.1:42000"
+} 
 
 ```
 * Debug logs for kubelet can be observed by invoking the below command, if there is a problem with CNI it should be apparent in the logs.
 ```
 sudo journalctl -u kubelet -f
+```  
+* Logs for evioPlugin can be observed like below  
+```
+osboxes@osboxes:/var/log$ tail -f /var/log/evioPlugin.log 
 ```
