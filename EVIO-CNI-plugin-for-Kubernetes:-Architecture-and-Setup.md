@@ -57,13 +57,27 @@ Instruction on installing kubeadm and associated tools can be found in the linke
 [Install kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/)  
 Verify kubeadm has been successfully setup.  
   
-* Install etcd data-store, There might be conflicts instantiating etcd on the Kubernetes master node, if possible chose a different node or resolve conflicts in listening ports. Make note that the IP's used in the commands are EdgeVPN overlay IP addresses. Make sure that the datastrore is reachable by all nodes part of the Kubernetes cluster.  
+* Install etcd data-store, There might be conflicts instantiating etcd on the Kubernetes master node, if possible chose a different node or resolve conflicts in listening ports. Make sure that the datastrore is reachable by all nodes part of the Kubernetes cluster.  
 ```
-docker run -d -p 42000:42000 --env ALLOW_NONE_AUTHENTICATION=yes --env ETCD_ADVERTISE_CLIENT_URLS=http://10.10.100.1:42000 --env ETCD_LISTEN_CLIENT_URLS=http://10.10.100.1:42000 --name etcd bitnami/etcd
+docker run -d  -p 42000:42000 --env ALLOW_NONE_AUTHENTICATION=yes --env ETCD_ADVERTISE_CLIENT_URLS=http://0.0.0.0:42000 --env ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:42000 --name etcd bitnami/etcd
+```  
+Test that the datastore is accessible on the EdgeVPN overlay.  
+```
+osboxes@godev:~$ ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 put foo bar
+OK
+osboxes@godev:~$ 
 ```
  
-## Install the plugin on the Kubernetes cluster
-**Note:** Setup assumes that Kubernetes cluster has been setup and nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform, with Kubernetes cluster setup using kubeadm v1.18.3:
+## Setup Kubernetes cluster
+**Note:** Setup assumes that Kubernetes cluster has been setup and nodes are already connected by a EVIO overlay network. These steps have been tested on an Ubuntu 18.04 LTS platform, with Kubernetes cluster setup using kubeadm v1.18.3:  
+* Remove existing CNI config files, otherwise kubelet will simply invoke the plugin specified by the first config file in alphabetical order.  
+```
+osboxes@osboxes:~$ cd /etc/cni/net.d
+osboxes@osboxes:/etc/cni/net.d$ sudo rm *.conf
+osboxes@osboxes:/etc/cni/net.d$ sudo rm *.conflist
+rm: cannot remove '*.conflist': No such file or directory
+osboxes@osboxes:/etc/cni/net.d$ 
+```
 
 * Install Kubernetes using kubeadm, make note of podCIDR should be same as you will use for evio template.
 ```
