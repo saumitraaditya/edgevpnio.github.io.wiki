@@ -79,10 +79,10 @@ rm: cannot remove '*.conflist': No such file or directory
 osboxes@osboxes:/etc/cni/net.d$ 
 ```
 
-* Install Kubernetes using kubeadm, make note of podCIDR should be same as you will use for evio template.
+* Install Kubernetes using kubeadm, make note of podCIDR should be same as you will use for evio template, advertise address is the EdgeVPN node overlay address of the master node.
 ```
 sudo swapoff -a
-sudo kubeadm init --pod-network-cidr=10.244.0.0/16
+sudo kubeadm init --pod-network-cidr=10.244.0.0/16 --apiserver-advertise-address=10.10.100.2
 ```  
 * If want to deploy pods on master for testing, execute the below command.  
 ```
