@@ -96,7 +96,7 @@ ExecStart=
 ExecStart=/usr/bin/kubelet $KUBELET_KUBECONFIG_ARGS $KUBELET_CONFIG_ARGS $KUBELET_KUBEADM_ARGS $KUBELET_EXTRA_ARGS
 ```
 ```
-sudo systemctl daemon-reload daemon-reload
+sudo systemctl daemon-reload 
 ```
 * Install Kubernetes using kubeadm, make note of podCIDR should be same as you will use for evio template, advertise address is the EdgeVPN node overlay address of the master node.
 ```
