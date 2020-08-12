@@ -63,6 +63,8 @@ docker run -d  -p 42000:42000 --env ALLOW_NONE_AUTHENTICATION=yes --env ETCD_ADV
 ```  
 Test that the datastore is accessible on the EdgeVPN overlay.  
 ```
+osboxes@godev:~$ sudo apt update
+osboxes@godev:~$ sudo apt install etcd-client
 osboxes@godev:~$ ETCDCTL_API=3 etcdctl --endpoints http://10.10.100.1:42000 put foo bar
 OK
 osboxes@godev:~$ 
