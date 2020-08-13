@@ -97,6 +97,7 @@ ExecStart=/usr/bin/kubelet $KUBELET_KUBECONFIG_ARGS $KUBELET_CONFIG_ARGS $KUBELE
 ```
 ```
 sudo systemctl daemon-reload 
+sudo systemctl restart kubelet
 ```
 * Install Kubernetes using kubeadm, make note of podCIDR should be same as you will use for evio template, advertise address is the EdgeVPN node overlay address of the master node.
 ```
@@ -229,4 +230,25 @@ sudo journalctl -u kubelet -f
 * Logs for evioPlugin can be observed like below  
 ```
 osboxes@osboxes:/var/log$ tail -f /var/log/evioPlugin.log 
+```  
+* In case your pods do not have internet connectivity try the below iptables rule.  
+```
+sudo iptables -A FORWARD -j ACCEPT
+```  
+* If your pods cannot resolve dns names, you need to update the kube-proxy configuration.  
+```
+kubectl -n kube-system edit daemonset kube-proxy
+```  
+Towards the bottom of the file add "--masquerade-all"  
+```
+ spec:
+      containers:
+      - command:
+        - /usr/local/bin/kube-proxy
+        - --masquerade-all
+        - --config=/var/lib/kube-proxy/config.conf
+        - --hostname-override=$(NODE_NAME)
+        env:
+        - name: NODE_NAME
+
 ```
