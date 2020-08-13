@@ -251,4 +251,10 @@ Towards the bottom of the file add "--masquerade-all"
         env:
         - name: NODE_NAME
 
-```
+```   
+# Useful debugging references.  
+[Debugging DNS in kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)  
+  
+[kube-proxy settings](https://stackoverflow.com/questions/52784153/how-to-set-kube-proxy-settings-using-kubectl-on-aks)  
+  
+[kube-proxy options](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-proxy/)
