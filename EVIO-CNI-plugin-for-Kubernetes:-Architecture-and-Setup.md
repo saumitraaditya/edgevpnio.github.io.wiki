@@ -251,7 +251,11 @@ Towards the bottom of the file add "--masquerade-all"
         env:
         - name: NODE_NAME
 
-```   
+```     
+Make sure your kube-proxy pod has come up with no errors.  
+```
+kubectl get pods -n kube-system -o wide
+```
 # Useful debugging references.  
 [Debugging DNS in kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/)  
   
