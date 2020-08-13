@@ -235,7 +235,19 @@ osboxes@osboxes:/var/log$ tail -f /var/log/evioPlugin.log
 ```
 sudo iptables -A FORWARD -j ACCEPT
 ```  
-* If your pods cannot resolve dns names, you need to update the kube-proxy configuration.  
+* If your pods cannot resolve dns names, you need to update the kube-proxy configuration.    
+```
+kubectl -n kube-system edit configmap kube-proxy
+```  
+In iptables section set masqueradeAll to true.  
+```
+iptables:
+      masqueradeAll: true
+      masqueradeBit: null
+      minSyncPeriod: 0s
+      syncPeriod: 0s
+```  
+
 ```
 kubectl -n kube-system edit daemonset kube-proxy
 ```  
