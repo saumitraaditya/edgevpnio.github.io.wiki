@@ -12,7 +12,7 @@ Two key aspects will of networking will have to be decided by the user
 * PodCIDR - Subnet for the pod network e.g. 10.144.0.0/16  
 * NodeBits - Number of bits to identify the max number of allowed nodes in the cluster. e.g. 8  
   
-To illustrate, if NodeBits is 8, 8 bits will be reserved for node identification and the cluster can have 2^8 = 256 nodes. Assuming 16 bits for podCIDR this leaves us with 32 - 16 -8 = 8 bits for allocating addresses for pods on a given node. CNI config gen will use this information to generate address range for all pods instantiated on a given node, with 8 bits we can have 2^8 = 256 pod addresses on a given node.  
+To illustrate, if NodeBits is 8, 8 bits will be reserved for node identification and the cluster can have 2^8 = 256 nodes. Assuming 16 bits for podCIDR this leaves us with 32 - 16 -8 = 8 bits for allocating addresses for pods on a given node. CNI config gen will use this information to generate address range for all pods instantiated on a given node, with 8 bits we can have 2^8 - 3 = 253 pod addresses on a given node, x.x.x.0 and x.x.x.255 addresses are not used, first valid address in the range is reserved for the pod bridge on the host.  
   
 CNI config gen keeps track of the address range of pods allocated to each node in a Etcd database. When a new node joins the cluster, it generates a configuration file with a non-conflicting address range for pods on this node and saves it in the default "/etc/cni/net.d" directory.   
 
